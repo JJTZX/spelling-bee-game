@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spelling Bee Game</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <h1>Spelling Bee</h1>
+        <div class="header-controls">
+            <nav aria-label="Game difficulty">
+                <ul class="difficulty-menu">
+                    <li><button class="difficulty-btn active" data-difficulty="easy">Easy</button></li>
+                    <li><button class="difficulty-btn" data-difficulty="medium">Medium</button></li>
+                    <li><button class="difficulty-btn" data-difficulty="hard">Hard</button></li>
+                </ul>
+            </nav>
+            <div class="accessibility-controls">
+                <button id="profile-btn" class="control-btn" aria-label="User Profile">
+                    <i class="fas fa-user"></i>
+                </button>
+                <button id="high-contrast-btn" class="control-btn" aria-label="Toggle High Contrast Mode">
+                    <i class="fas fa-adjust"></i>
+                </button>
+                <button id="font-size-btn" class="control-btn" aria-label="Adjust Font Size">
+                    <i class="fas fa-text-height"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="game-container">
+            <div id="game-info" class="game-info">
+                <div class="score-display">
+                    <h3>Score</h3>
+                    <p id="score-value">0</p>
+                </div>
+                <div class="progress-container">
+                    <h3>Progress</h3>
+                    <div id="progress-bar" class="progress-bar">
+                        <div id="progress-value" class="progress-value"></div>
+                    </div>
+                </div>
+                <div class="timer">
+                    <h3>Time Remaining</h3>
+                    <p id="timer-value">60</p>
+                </div>
+                <div class="streak-container">
+                    <h3>Current Streak</h3>
+                    <div id="streak-display" class="streak-display">
+                        <span id="streak-value">0</span>
+                        <div id="streak-stars" class="streak-stars"></div>
+                    </div>
+                </div>
+                <div class="multiplier-container">
+                    <h3>Score Multiplier</h3>
+                    <div id="multiplier-display" class="multiplier-display">
+                        <span id="multiplier-value">x1</span>
+                    </div>
+                </div>
+                <div class="lives-container">
+                    <h3>Lives</h3>
+                    <div id="lives-display" class="lives-display">
+                        <span id="lives-value">3</span>
+                    </div>
+                </div>
+                <div class="challenge-container" id="challenge-container">
+                    <h3>Challenge</h3>
+                    <p id="challenge-text">None active</p>
+                </div>
+            </div>
+
+            <div class="game-area">
+                <div class="word-display" aria-live="polite">
+                    <h2 id="current-word">Word will appear here</h2>
+                    <button id="hear-word-btn" class="hear-word-btn" aria-label="Hear word pronunciation">
+                        <i class="fas fa-volume-up"></i> Hear Word
+                    </button>
+                    <div id="tts-error" class="tts-error" hidden>Speech not supported in your browser</div>
+                </div>
+                
+                <div class="hint-system">
+                    <div class="hint-container">
+                        <h3>Need a Hint?</h3>
+                        <div id="hint-display" class="hint-display">
+                            <p id="current-hint">Click the hint button for help</p>
+                        </div>
+                        <div class="hint-controls">
+                            <button id="hint-btn" class="hint-btn">
+                                <i class="fas fa-lightbulb"></i> Get Hint
+                            </button>
+                            <div class="hint-level">
+                                <span>Hint Level: </span>
+                                <span id="hint-level-value">0</span><span>/4</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="input-area">
+                    <label for="word-input" class="sr-only">Type the word</label>
+                    <input type="text" id="word-input" placeholder="Type the word here..." autocomplete="off" aria-describedby="input-help">
+                    <p id="input-help" class="input-help">Type the word exactly as shown above</p>
+                    <button id="submit-btn" class="submit-btn">Submit</button>
+                </div>
+                
+                <div class="feedback" aria-live="assertive">
+                    <p id="feedback-text"></p>
+                </div>
+            </div>
+        </section>
+
+        <aside class="game-stats">
+            <h2>Game Stats</h2>
+            <ul>
+                <li>Words Completed: <span id="words-completed">0</span></li>
+                <li>Accuracy: <span id="accuracy">0%</span></li>
+                <li>Best Score: <span id="best-score">0</span></li>
+            </ul>
+            
+            <div class="leaderboard">
+                <h2>High Scores</h2>
+                <ol id="high-scores-list" class="high-scores-list">
+                    <li class="no-scores">No scores yet</li>
+                </ol>
+            </div>
+        </aside>
+    </main>
+
+    <footer>
+        <p>&copy; 2023 Spelling Bee Game | <button id="help-btn" class="text-btn">How to Play</button></p>
+    </footer>
+
+    <div id="help-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>How to Play</h2>
+            <ol>
+                <li>Select your difficulty level</li>
+                <li>A word will appear on the screen</li>
+                <li>Type the word exactly as shown</li>
+                <li>Submit your answer</li>
+                <li>Score points for correct answers</li>
+                <li>Complete as many words as possible before time runs out</li>
+            </ol>
+        </div>
+    </div>
+
+    <div id="game-over-modal" class="modal">
+        <div class="modal-content">
+            <h2>Game Over!</h2>
+            <p id="final-score"></p>
+            <p id="game-stats"></p>
+            <button id="play-again-btn">Play Again</button>
+        </div>
+    </div>
+
+    <!-- User Profile Modal -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>User Profile</h2>
+            <div class="profile-section">
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h3 id="profile-name">Player</h3>
+                        <button id="edit-profile-btn" class="small-btn">Edit Profile</button>
+                    </div>
+                </div>
+                
+                <div class="stats-container">
+                    <h3>Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Games Played</span>
+                            <span id="stat-games-played" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Words Spelled</span>
+                            <span id="stat-words-spelled" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Highest Score</span>
+                            <span id="stat-high-score" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Accuracy</span>
+                            <span id="stat-accuracy" class="stat-value">0%</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Longest Streak</span>
+                            <span id="stat-longest-streak" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Hints Used</span>
+                            <span id="stat-hints-used" class="stat-value">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="achievements-section">
+                    <h3>Achievements</h3>
+                    <div id="achievements-container" class="achievements-container">
+                        <div class="achievement locked">
+                            <i class="fas fa-trophy"></i>
+                            <span>First Victory</span>
+                        </div>
+                        <div class="achievement locked">
+                            <i class="fas fa-fire"></i>
+                            <span>5 Streak Master</span>
+                        </div>
+                        <div class="achievement locked">
+                            <i class="fas fa-star"></i>
+                            <span>Perfect Game</span>
+                        </div>
+                        <div class="achievement locked">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>Hard Mode Champion</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="study-mode-section">
+                    <h3>Study Mode</h3>
+                    <p>Focus on your weak areas to improve your spelling skills.</p>
+                    <button id="study-mode-btn" class="action-btn">Enter Study Mode</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Font Size Panel -->
+    <div id="font-size-panel" class="side-panel">
+        <h3>Font Size</h3>
+        <div class="font-size-controls">
+            <button id="decrease-font-btn" class="size-btn" aria-label="Decrease Font Size">A-</button>
+            <span id="current-font-size">100%</span>
+            <button id="increase-font-btn" class="size-btn" aria-label="Increase Font Size">A+</button>
+        </div>
+        <button id="reset-font-btn" class="reset-btn">Reset</button>
+    </div>
+
+</main>
+
+    <!-- Profile Modal -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal">&times;</button>
+            <h2>Player Profile: <span id="profile-name">Player</span></h2>
+            
+            <div class="profile-stats">
+                <h3>Statistics</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <p>Games Played</p>
+                        <span id="stat-games-played">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <p>Words Spelled</p>
+                        <span id="stat-words-spelled">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <p>High Score</p>
+                        <span id="stat-high-score">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <p>Accuracy</p>
+                        <span id="stat-accuracy">0%</span>
+                    </div>
+                    <div class="stat-item">
+                        <p>Longest Streak</p>
+                        <span id="stat-longest-streak">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <p>Hints Used</p>
+                        <span id="stat-hints-used">0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="achievements-section">
+                <h3>Achievements</h3>
+                <div class="achievements-grid">
+                    <div class="achievement locked">
+                        <i class="fas fa-trophy"></i>
+                        <p>First Victory</p>
+                    </div>
+                    <div class="achievement locked">
+                        <i class="fas fa-fire"></i>
+                        <p>5 Streak Master</p>
+                    </div>
+                    <div class="achievement locked">
+                        <i class="fas fa-star"></i>
+                        <p>Perfect Game</p>
+                    </div>
+                    <div class="achievement locked">
+                        <i class="fas fa-crown"></i>
+                        <p>Hard Mode Champion</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="study-mode-section">
+                <h3>Study Mode</h3>
+                <p>Practice with words you find challenging.</p>
+                <button id="study-mode-btn" class="btn">Start Study Mode</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Font Size Panel -->
+    <div id="font-size-panel" class="side-panel">
+        <div class="font-size-controls">
+            <button id="decrease-font-btn" class="size-btn">A-</button>
+            <span id="current-font-size">100%</span>
+            <button id="increase-font-btn" class="size-btn">A+</button>
+            <button id="reset-font-btn" class="reset-btn">Reset</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
